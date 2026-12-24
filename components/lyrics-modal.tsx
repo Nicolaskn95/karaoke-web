@@ -49,8 +49,14 @@ export default function LyricsModal({
     // Reset states
     setGeniusLyrics("");
     setLrclibLyrics("");
+    setLyricsOvh("");
     setSelectedSource(null);
     setError(null);
+
+    // Cancela as buscas ao fechar ou trocar de música, para uma resposta
+    // atrasada não aparecer na música seguinte
+    const controller = new AbortController();
+    const { signal } = controller;
 
     // Buscar todas as fontes simultaneamente
     const fetchAllLyrics = async () => {
@@ -65,7 +71,8 @@ export default function LyricsModal({
           const geniusResponse = await fetch(
             `/api/lyrics?artista=${encodeURIComponent(
               music.artista
-            )}&musica=${encodeURIComponent(music.musica)}`
+            )}&musica=${encodeURIComponent(music.musica)}`,
+            { signal }
           );
           if (geniusResponse.ok) {
             const data = await geniusResponse.json();
@@ -74,9 +81,9 @@ export default function LyricsModal({
             }
           }
         } catch (err) {
-          console.log("Erro ao buscar no Genius:", err);
+          if (!signal.aborted) console.log("Erro ao buscar no Genius:", err);
         } finally {
-          setIsLoadingGenius(false);
+          if (!signal.aborted) setIsLoadingGenius(false);
         }
       };
 
@@ -86,7 +93,8 @@ export default function LyricsModal({
           const lrclibResponse = await fetch(
             `https://lrclib.net/api/get?artist_name=${encodeURIComponent(
               music.artista
-            )}&track_name=${encodeURIComponent(music.musica)}`
+            )}&track_name=${encodeURIComponent(music.musica)}`,
+            { signal }
           );
           if (lrclibResponse.ok) {
             const data = await lrclibResponse.json();
@@ -95,9 +103,9 @@ export default function LyricsModal({
             }
           }
         } catch (err) {
-          console.log("Erro ao buscar no LRCLIB:", err);
+          if (!signal.aborted) console.log("Erro ao buscar no LRCLIB:", err);
         } finally {
-          setIsLoadingLrclib(false);
+          if (!signal.aborted) setIsLoadingLrclib(false);
         }
       };
 
@@ -105,7 +113,8 @@ export default function LyricsModal({
       const fetchLyricsOvh = async () => {
         try {
           const ovhResponse = await fetch(
-            `https://api.lyrics.ovh/v1/${encodeURIComponent(music.artista)}/${encodeURIComponent(music.musica)}`
+            `https://api.lyrics.ovh/v1/${encodeURIComponent(music.artista)}/${encodeURIComponent(music.musica)}`,
+            { signal }
           );
           if (ovhResponse.ok) {
             const data = await ovhResponse.json();
@@ -114,17 +123,19 @@ export default function LyricsModal({
             }
           }
         } catch (err) {
-          console.log("Erro ao buscar no Lyrics.ovh:", err);
+          if (!signal.aborted) console.log("Erro ao buscar no Lyrics.ovh:", err);
         }
       };
 
       await Promise.all([fetchGenius(), fetchLrclib(), fetchLyricsOvh()]);
 
+      if (signal.aborted) return;
       setIsLoading(false);
       onLoadingChange?.(false);
     };
 
     fetchAllLyrics();
+    return () => controller.abort();
   }, [isOpen, music, t, onLoadingChange]);
 
   // Selecionar automaticamente a primeira fonte encontrada
@@ -151,6 +162,7 @@ export default function LyricsModal({
   }, [
     geniusLyrics,
     lrclibLyrics,
+    lyricsOvh,
     selectedSource,
     isLoading,
     isLoadingGenius,
@@ -195,7 +207,7 @@ export default function LyricsModal({
           <SongVideo music={music} />
 
           <div className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 min-h-0">
-            {isLoading && !geniusLyrics && !lrclibLyrics ? (
+            {isLoading && !geniusLyrics && !lrclibLyrics && !lyricsOvh ? (
               <div className="flex items-center justify-center h-full">
                 <div className="text-center">
                   <div className="w-10 h-10 rounded-full border-3 border-accent/20 border-t-accent animate-spin mx-auto mb-3"></div>
@@ -204,7 +216,7 @@ export default function LyricsModal({
                   </p>
                 </div>
               </div>
-            ) : error && !geniusLyrics && !lrclibLyrics ? (
+            ) : error && !geniusLyrics && !lrclibLyrics && !lyricsOvh ? (
               <div className="text-center text-gray-600">
                 <p className="text-lg mb-2">⚠️</p>
                 <p className="text-sm md:text-base">{error}</p>
