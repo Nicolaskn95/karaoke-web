@@ -46,6 +46,10 @@ export const translations = {
     sortOrder: "Order",
     ascending: "Ascending",
     descending: "Descending",
+    loadingVideo: "Loading video...",
+    videoNotAvailable: "Video not available",
+    anotherVideo: "Another video",
+    searchOnYoutube: "Search on YouTube",
   },
   pt: {
     title: "Karaokê",
@@ -94,6 +98,10 @@ export const translations = {
     sortOrder: "Ordem",
     ascending: "Crescente",
     descending: "Decrescente",
+    loadingVideo: "Carregando vídeo...",
+    videoNotAvailable: "Vídeo não disponível",
+    anotherVideo: "Outro vídeo",
+    searchOnYoutube: "Buscar no YouTube",
   },
 }
 
