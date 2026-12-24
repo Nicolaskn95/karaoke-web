@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import type { Music } from "@/app/page";
 // ...existing code...
 import { translations } from "@/lib/i18n";
+import SongVideo from "./song-video";
 
 interface LyricsModalProps {
   isOpen: boolean;
@@ -169,7 +170,7 @@ export default function LyricsModal({
       />
 
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 md:p-4">
-        <div className="w-full max-w-2xl h-[90vh] md:h-auto md:max-h-[80vh] bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden flex flex-col animate-in fade-in scale-95 duration-200 shadow-2xl border border-gray-200/50">
+        <div className="w-full max-w-2xl h-[90vh] md:h-auto md:max-h-[90vh] bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden flex flex-col animate-in fade-in scale-95 duration-200 shadow-2xl border border-gray-200/50">
           <div className="flex items-start justify-between p-4 md:p-6 border-b border-gray-200/50 flex-shrink-0">
             <div className="flex-1 min-w-0 pr-2">
               <h2 className="text-lg md:text-2xl font-bold text-gray-900 break-words">
@@ -190,6 +191,8 @@ export default function LyricsModal({
               <span className="text-2xl">✕</span>
             </button>
           </div>
+
+          <SongVideo music={music} />
 
           <div className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 min-h-0">
             {isLoading && !geniusLyrics && !lrclibLyrics ? (
